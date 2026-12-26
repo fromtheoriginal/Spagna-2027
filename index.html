@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -36,11 +37,11 @@ small{color:#666}
 <button class="btn-share" onclick="startSharing()">▶ Condividi la mia posizione</button>
 <button class="btn-stop" onclick="stopSharing()">⏹ Stop - Non farmi più vedere</button>
 <button class="btn-copy" onclick="copyLink()">🔗 Copia link da mandare agli amici</button>
-<p><small>Nota: per ora la mappa funziona mentre il sito è aperto. Per vederla sempre anche col telefono in tasca, tieni il sito aperto in background.</small></p>
+<p><small>Nota: la mappa funziona mentre il sito è aperto. Per vederla sempre, tieni il sito aperto in background.</small></p>
 </div>
 <div class="card">
 <h2>🗓️ Programma</h2>
-<p>Aggiungi qui le tappe del viaggio, io poi ti aiuto a completarle.</p>
+<p>Aggiungi qui le tappe del viaggio.</p>
 <ul>
 <li>Giorno 1 - Arrivo in Spagna</li>
 <li>Giorno 2 - Visita città</li>
@@ -53,6 +54,8 @@ let map = L.map('map').setView([40.4168, -3.7038], 6);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 let marker = null, watchId = null, lastPos = null;
 function startSharing(){
+  let code = prompt("Inserisci codice segreto");
+  if(code !== "2027"){ alert("Codice sbagliato"); return; }
   if(!navigator.geolocation){ document.getElementById('status').innerText='Il tuo telefono non permette la geolocalizzazione.'; return; }
   document.getElementById('status').innerText='Condivisione attiva... cerco la tua posizione...';
   watchId = navigator.geolocation.watchPosition(pos=>{
