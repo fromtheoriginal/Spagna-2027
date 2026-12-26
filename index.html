@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -61,7 +62,6 @@ function stopSharing(){
   fetch('https://dweet.io/dweet/for/'+THING+'?lat=0&lng=0&time='+Date.now()).catch(()=>{});
   document.getElementById('status').innerText='Condivisione fermata.';
 }
-// Gli amici guardano in automatico ogni 5 secondi
 setInterval(async ()=>{
   if(isSharing) return;
   try{
