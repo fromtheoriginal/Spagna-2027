@@ -11,74 +11,80 @@
 body{font-family:Arial,sans-serif;margin:0;background:#fff8ee;color:#222}
 header{background:#e63946;color:white;padding:20px;text-align:center}
 header h1{margin:0;font-size:28px}
+header p{margin:5px 0 0;opacity:.9}
 main{padding:16px;max-width:800px;margin:auto}
 .card{background:white;border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);margin-bottom:16px}
 #map{height:380px;border-radius:12px;width:100%}
 button{border:0;border-radius:999px;padding:14px 20px;font-size:16px;font-weight:bold;width:100%;margin-top:10px;cursor:pointer}
 .btn-share{background:#e63946;color:white}
 .btn-stop{background:#222;color:white}
+.btn-copy{background:#ffb703;color:#222}
 #status{font-size:14px;margin-top:10px;text-align:center}
 small{color:#666}
 </style>
 </head>
 <body>
-<header><h1>🇪🇸 Spagna 2027</h1><p>Il viaggio con i miei amici</p></header>
+<header>
+<h1>🇪🇸 Spagna 2027</h1>
+<p>Il viaggio con i miei amici</p>
+</header>
 <main>
 <div class="card">
 <h2>📍 Dove sono</h2>
-<p><small>Solo io con il codice posso condividere. I miei amici aprono questo sito e mi vedono in automatico.</small></p>
+<p><small>Solo io condivido la mia posizione. I miei amici vedono dove sono in tempo reale quando attivo la condivisione.</small></p>
 <div id="map"></div>
-<p id="status">Cerco la posizione di Claudio...</p>
+<p id="status">Premi "Condividi la mia posizione" per farti vedere.</p>
 <button class="btn-share" onclick="startSharing()">▶ Condividi la mia posizione</button>
-<button class="btn-stop" onclick="stopSharing()">⏹ Stop</button>
+<button class="btn-stop" onclick="stopSharing()">⏹ Stop - Non farmi più vedere</button>
+<button class="btn-copy" onclick="copyLink()">🔗 Copia link da mandare agli amici</button>
+<p><small>Nota: per ora la mappa funziona mentre il sito è aperto. Per vederla sempre anche col telefono in tasca, tieni il sito aperto in background.</small></p>
 </div>
-<div class="card"><h2>🗓️ Programma</h2><ul><li>Giorno 1 - Arrivo</li><li>Giorno 2 - Visita città</li><li>Giorno 3 - Mare / relax</li></ul></div>
+<div class="card">
+<h2>🗓️ Programma</h2>
+<p>Aggiungi qui le tappe del viaggio, io poi ti aiuto a completarle.</p>
+<ul>
+<li>Giorno 1 - Arrivo in Spagna</li>
+<li>Giorno 2 - Visita città</li>
+<li>Giorno 3 - Mare / relax</li>
+</ul>
+</div>
 </main>
 <script>
-const THING = "spagna-2027-claudio-98765";
 let map = L.map('map').setView([40.4168, -3.7038], 6);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-let marker=null, watchId=null, isSharing=false;
-function updateMarker(lat,lng,txt){
-  if(!marker){ marker=L.marker([lat,lng]).addTo(map).bindPopup(txt).openPopup(); }
-  else{ marker.setLatLng([lat,lng]); }
-  map.setView([lat,lng],15);
-}
+let marker = null, watchId = null, lastPos = null;
 function startSharing(){
-  let code = prompt("Inserisci codice segreto");
-  if(code !== "2027"){ alert("Codice sbagliato"); return; }
-  isSharing=true;
-  document.getElementById('status').innerText='Condivisione attiva...';
+  if(!navigator.geolocation){ document.getElementById('status').innerText='Il tuo telefono non permette la geolocalizzazione.'; return; }
+  document.getElementById('status').innerText='Condivisione attiva... cerco la tua posizione...';
   watchId = navigator.geolocation.watchPosition(pos=>{
-    let lat=pos.coords.latitude, lng=pos.coords.longitude;
-    updateMarker(lat,lng,'Sono qui! - Claudio');
-    document.getElementById('status').innerText='Sei visibile ai tuoi amici • '+lat.toFixed(5)+','+lng.toFixed(5);
-    fetch('https://dweet.io/dweet/for/'+THING+'?lat='+lat+'&lng='+lng+'&time='+Date.now()).catch(()=>{});
-  },()=>{ document.getElementById('status').innerText='Devi dare il permesso alla posizione.'; },{enableHighAccuracy:true});
+    lastPos = pos.coords;
+    let lat = pos.coords.latitude, lng = pos.coords.longitude;
+    if(!marker){ marker = L.marker([lat,lng]).addTo(map).bindPopup('Sono qui!').openPopup(); }
+    else{ marker.setLatLng([lat,lng]); }
+    map.setView([lat,lng], 15);
+    document.getElementById('status').innerText='Sei visibile • Lat: '+lat.toFixed(5)+' - Lng: '+lng.toFixed(5);
+  }, err=>{ document.getElementById('status').innerText='Devi dare il permesso alla posizione.'; }, {enableHighAccuracy:true});
 }
 function stopSharing(){
-  isSharing=false;
   if(watchId!==null) navigator.geolocation.clearWatch(watchId);
-  fetch('https://dweet.io/dweet/for/'+THING+'?lat=0&lng=0&time='+Date.now()).catch(()=>{});
-  document.getElementById('status').innerText='Condivisione fermata.';
+  watchId=null;
+  if(marker){ map.removeLayer(marker); marker=null; }
+  document.getElementById('status').innerText='Condivisione fermata. Non sei più visibile.';
 }
-setInterval(async ()=>{
-  if(isSharing) return;
-  try{
-    let r = await fetch('https://dweet.io/get/latest/dweet/for/'+THING);
-    let j = await r.json();
-    if(j && j.with && j.with[0] && j.with[0].content){
-      let c=j.with[0].content;
-      let lat=parseFloat(c.lat), lng=parseFloat(c.lng);
-      if(lat!==0){
-        updateMarker(lat,lng,'Claudio è qui!');
-        document.getElementById('status').innerText='Claudio è visibile ora';
-      } else {
-        document.getElementById('status').innerText='Claudio non sta condividendo ora.';
-      }
-    }
-  }catch(e){}
-},5000);
+function copyLink(){
+  if(!lastPos){ alert('Prima premi Condividi la mia posizione'); return; }
+  let url = location.origin + location.pathname + '#pos=' + lastPos.latitude + ',' + lastPos.longitude;
+  navigator.clipboard.writeText(url).then(()=>alert('Link copiato! Mandalo ai tuoi amici.'));
+}
+window.onload=()=>{
+  if(location.hash.includes('pos=')){
+    let c = location.hash.split('pos=')[1].split(',');
+    let lat=parseFloat(c[0]), lng=parseFloat(c[1]);
+    marker = L.marker([lat,lng]).addTo(map).bindPopup('È qui!').openPopup();
+    map.setView([lat,lng],15);
+    document.getElementById('status').innerText='Stai vedendo la posizione condivisa.';
+  }
+};
 </script>
 </body>
 </html>
