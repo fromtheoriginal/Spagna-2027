@@ -99,7 +99,7 @@ document.getElementById('status').textContent=playing?('Verso '+stops[Math.min(n
 function toggle(){
 playing=!playing;let b=document.getElementById('playBtn');
 if(playing){b.textContent='⏸ PAUSA';b.style.background='#fff';b.style.color='#222';
-timer=setInterval(()=>{idx+=6;if(idx>=route.length){idx=route.length-1;playing=false;clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';}update();},40);
+timer=setInterval(()=>{idx+=25;if(idx>=route.length){idx=route.length-1;playing=false;clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';}update();},15);
 }else{clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';update();}
 }
 </script>
