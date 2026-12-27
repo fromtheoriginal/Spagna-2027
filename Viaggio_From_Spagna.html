@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>From On The Road - Spagna 2027 - SATELLITE</title>
+<title>From On The Road - Spagna 2027 - STRADE VERE</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -25,8 +25,8 @@ body{font-family:system-ui,sans-serif}
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><div class="badge"><b>FROM ON THE ROAD</b><span>SPAGNA 2027 • LACCHIARELLA → LISBONA → LACCHIARELLA</span></div><button class="btn" id="playBtn" onclick="toggle()">▶ PLAY</button></div>
-<div class="bottom"><div class="row"><div class="city" id="city">Lacchiarella</div><div class="km" id="km">Tappa 1 di 16</div></div><div class="bar"><div id="fill"></div></div><div class="info"><span id="status">Premi PLAY per partire</span><span id="perc">0%</span></div></div>
+<div class="top"><div class="badge"><b>FROM ON THE ROAD</b><span>SPAGNA 2027 • STRADE VERE • LACCHIARELLA → LISBONA</span></div><button class="btn" id="playBtn" onclick="toggle()">▶ PLAY</button></div>
+<div class="bottom"><div class="row"><div class="city" id="city">Lacchiarella</div><div class="km" id="km">Carico strade vere...</div></div><div class="bar"><div id="fill"></div></div><div class="info"><span id="status">Aspetta 5 secondi, carico le strade</span><span id="perc">0%</span></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const stops=[
@@ -40,45 +40,68 @@ const stops=[
 ["Ronda",36.742,-5.166],
 ["Siviglia",37.389,-5.984],
 ["Aracena",37.893,-6.561],
-["Gibilterra - La Linea",36.14,-5.353],
+["La Linea - Gibilterra",36.14,-5.353],
 ["Lisbona",38.722,-9.139],
 ["Mira de Aire",39.533,-8.716],
 ["Toledo",39.862,-4.027],
 ["Saragozza",41.652,-0.889],
+["Girona",41.979,2.821],
+["Montpellier",43.6108,3.8767],
+["Nizza",43.7102,7.262],
+["Genova - Ritorno",44.405,8.946],
 ["Lacchiarella - Ritorno",45.324,9.07]
 ];
 const map=L.map('map',{zoomControl:false}).setView([41,-2],5);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}).addTo(map);
-let pts=stops.map(s=>[s[1],s[2]]);
-L.polyline([pts[1],pts[2]],{color:'#06B6D4',weight:4,dashArray:'10 8'}).addTo(map);
-let road=[pts[0],pts[1]].concat(pts.slice(2));
-L.polyline(road,{color:'#ff6b1a',weight:4}).addTo(map);
-stops.forEach((s,i)=>{L.circleMarker([s[1],s[2]],{radius:7,color:'#fff',weight:3,fillColor:i===1||i===2?'#06B6D4':'#ff6b1a',fillOpacity:1}).addTo(map).bindPopup(`<b>${i+1}. ${s[0]}</b>${i===1?' - Nave GNV':''}`);});
-map.fitBounds(pts);
-const icon=L.divIcon({className:'',html:`<div style="text-align:center"><div style="font-size:36px;background:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #ff6b1a;box-shadow:0 6px 14px rgba(0,0,0,.5)">🚐</div><div style="background:#ff6b1a;color:#fff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:2px;display:inline-block">LYSEO</div></div>`,iconSize:[54,80],iconAnchor:[27,40]});
-let marker=L.marker(pts[0],{icon:icon}).addTo(map);
-let cur=0,progress=0,playing=false,timer=null;
-function updateUI(){
-let pct=Math.floor(cur/(stops.length-1)*100);
+let route=[];
+let ferry=[[44.405,8.946],[41.387,2.168]];
+L.polyline(ferry,{color:'#06B6D4',weight:4,dashArray:'10 8'}).addTo(map);
+async function getRoad(a,b){
+try{
+let u=`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
+let r=await fetch(u);let j=await r.json();
+return j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+}catch(e){return [a,b];}
+}
+async function build(){
+let legs=[];
+for(let i=0;i<stops.length-1;i++){
+if(i===1) continue;
+let seg=await getRoad([stops[i][1],stops[i][2]],[stops[i+1][1],stops[i+1][2]]);
+legs.push(seg);
+}
+legs.forEach(seg=>L.polyline(seg,{color:'#ff6b1a',weight:5}).addTo(map));
+stops.forEach((s,i)=>{L.circleMarker([s[1],s[2]],{radius:6,color:'#fff',weight:3,fillColor:i===1||i===2?'#06B6D4':'#ff6b1a',fillOpacity:1}).addTo(map).bindPopup(`<b>${s[0]}</b>`);});
+route=[[45.324,9.07],[44.405,8.946]];
+route=route.concat(ferry.slice(1));
+for(let seg of legs){ route=route.concat(seg); }
+map.fitBounds(route);
+document.getElementById('status').textContent='Strade vere caricate - Premi PLAY';
+document.getElementById('km').textContent='Tappa 1 di 20';
+}
+build();
+const icon=L.divIcon({className:'',html:`<div style="text-align:center"><div style="font-size:36px;background:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #ff6b1a">🚐</div><div style="background:#ff6b1a;color:#fff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:2px;display:inline-block">LYSEO</div></div>`,iconSize:[54,80],iconAnchor:[27,40]});
+let marker=L.marker([45.324,9.07],{icon:icon}).addTo(map);
+let idx=0,playing=false,timer=null;
+function update(){
+if(!route.length) return;
+let p=route[Math.floor(idx)];
+marker.setLatLng(p);
+let pct=Math.floor(idx/route.length*100);
 document.getElementById('fill').style.width=pct+'%';
 document.getElementById('perc').textContent=pct+'%';
-document.getElementById('city').textContent=stops[cur][0];
-document.getElementById('km').textContent='Tappa '+(cur+1)+' di '+stops.length;
-document.getElementById('status').textContent=playing?('Verso '+stops[Math.min(cur+1,stops.length-1)][0]+(cur===1?' - IN NAVE 🚢':'')):('Fermo a '+stops[cur][0]);
+let nearest=0,best=1e9;
+stops.forEach((s,i)=>{let d=Math.hypot(s[1]-p[0],s[2]-p[1]);if(d<best){best=d;nearest=i;}});
+document.getElementById('city').textContent=stops[nearest][0];
+document.getElementById('km').textContent='Tappa '+(nearest+1)+' di '+stops.length;
+document.getElementById('status').textContent=playing?('Verso '+stops[Math.min(nearest+1,stops.length-1)][0]):('Fermo a '+stops[nearest][0]);
 }
 function toggle(){
 playing=!playing;let b=document.getElementById('playBtn');
 if(playing){b.textContent='⏸ PAUSA';b.style.background='#fff';b.style.color='#222';
-timer=setInterval(()=>{
-progress+=0.012;
-if(progress>=1){progress=0;cur++;if(cur>=stops.length-1){cur=stops.length-1;playing=false;clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';updateUI();return;}}
-let a=pts[cur],c=pts[Math.min(cur+1,pts.length-1)];
-let lat=a[0]+(c[0]-a[0])*progress, lng=a[1]+(c[1]-a[1])*progress;
-marker.setLatLng([lat,lng]);map.panTo([lat,lng],{animate:false});updateUI();
-},50);
-}else{clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';updateUI();}
+timer=setInterval(()=>{idx+=6;if(idx>=route.length){idx=route.length-1;playing=false;clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';}update();},40);
+}else{clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';update();}
 }
-updateUI();
 </script>
 </body>
 </html>
