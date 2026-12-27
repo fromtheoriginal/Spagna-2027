@@ -28,12 +28,22 @@ body{font-family:system-ui,sans-serif}
 #scelta .orange{background:#ff6b1a;color:#fff}
 #scelta .white{background:#fff;color:#0C4A6E}
 #scelta small{font-size:13px;font-weight:400;display:block}
-#prog{position:fixed;inset:0;z-index:2000;background:#fffbf5;padding:16px;overflow:auto;display:none}
-#prog h2{font-size:22px;margin-bottom:12px}
-#prog .t{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
-#prog .t b{font-size:16px}
-#prog .t span{font-size:13px;color:#666;display:block;margin-top:2px}
-#prog .back{background:#0C4A6E;color:#fff;border:0;padding:14px;border-radius:999px;width:100%;font-weight:800;font-size:16px;margin-top:10px}
+#prog{position:fixed;inset:0;z-index:2000;background:#e0f2fe;padding:0;overflow:auto;display:none;font-family:Arial}
+#prog .top2{background:#000;text-align:center;padding:15px 12px 5px}
+#prog .top2 img{width:210px;max-width:80%;border-radius:50%;background:#fff;padding:5px}
+#prog .top2 h1{color:#fff;margin:8px 0 0;font-size:26px}
+#prog .top2 p{color:#fff;margin:6px 0 10px;opacity:.9}
+#prog .box{background:#fff;margin:12px;padding:16px;border-radius:16px}
+#prog .tappa{background:#eff6ff;border-left:5px solid #1e40af;padding:12px;border-radius:10px;margin-top:10px}
+#prog .tappa b{font-size:17px}
+#prog .tappa span{font-size:14px;color:#444;display:block;margin-top:4px}
+#prog .sosta{background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}
+#prog .meteo{background:#e0f2fe;padding:12px;border-radius:10px;margin-top:10px;text-align:center}
+#prog .pill{display:inline-block;background:#1e40af;color:#fff;padding:6px 10px;border-radius:20px;font-size:13px;margin:3px}
+#prog a.link{color:#1e40af;font-weight:bold}
+#prog .back{background:#0C4A6E;color:#fff;border:0;padding:14px;border-radius:999px;width:100%;font-weight:800;font-size:16px;margin:10px 0}
+.tappa-label{background:#fff;color:#222;font-weight:800;font-size:12px;padding:3px 8px;border-radius:999px;border:2px solid #ff6b1a;white-space:nowrap}
+.tappa-label-nave{background:#06B6D4;color:#fff;border-color:#fff}
 </style>
 </head>
 <body>
@@ -44,36 +54,54 @@ body{font-family:system-ui,sans-serif}
 <div id="scelta">
 <img src="https://i.postimg.cc/J0CDzYQX/Screenshot-20261224-212320-Chrome.jpg">
 <h1>FROM ON THE ROAD</h1>
-<p>SPAGNA 2027 • Lacchiarella → Lisbona → Lacchiarella</p>
+<p>SPAGNA 2027</p>
 <p style="margin:14px 0">Cosa vuoi vedere?</p>
-<button class="orange" onclick="mostraAnim()">🟡 ANIMAZIONE<small>Puntino giallo, strade vere + nave + km</small></button>
-<button class="white" onclick="mostraProg()">📋 PROGRAMMA COMPLETO<small>20 tappe, soste, musei, grotte</small></button>
+<button class="orange" onclick="mostraAnim()">🟡 ANIMAZIONE<small>Puntino giallo, strade vere + nave lenta + km</small></button>
+<button class="white" onclick="mostraProg()">📋 PROGRAMMA COMPLETO<small>15 tappe • 30 soste • Meteo • GPS</small></button>
 <p><small>© Claudio Dalmasso</small></p>
 </div>
 
 <div id="prog">
-<h2>📋 PROGRAMMA - Spagna 2027</h2>
-<div class="t"><b>1. Lacchiarella → Genova</b><span>140 km • Partenza, GNV</span></div>
-<div class="t"><b>2. 🚢 Genova → Barcellona</b><span>Nave GNV, notte in nave</span></div>
-<div class="t"><b>3. Barcellona</b><span>Sagrada Familia, Park Güell, Rambla</span></div>
-<div class="t"><b>4. Barcellona → Valencia</b><span>350 km • Città delle Arti e Scienze</span></div>
-<div class="t"><b>5. Valencia → Tabernas</b><span>Deserto, Mini Hollywood</span></div>
-<div class="t"><b>6. Tabernas → Granada</b><span>Alhambra, Albaicín</span></div>
-<div class="t"><b>7. Granada → Nerja</b><span>Grotte di Nerja, Burriana</span></div>
-<div class="t"><b>8. Nerja → Ronda</b><span>Puente Nuevo</span></div>
-<div class="t"><b>9. Ronda → Siviglia</b><span>Plaza de España, Giralda</span></div>
-<div class="t"><b>10. Siviglia → Aracena</b><span>Grotta delle Meraviglie</span></div>
-<div class="t"><b>11. Aracena → La Linea / Gibilterra</b><span>Rocca, scimmie</span></div>
-<div class="t"><b>12. La Linea → Lisbona</b><span>Belem, Alfama, tram 28</span></div>
-<div class="t"><b>13. Lisbona → Mira de Aire</b><span>Grotte di Mira de Aire</span></div>
-<div class="t"><b>14. Mira de Aire → Toledo</b><span>Alcazar</span></div>
-<div class="t"><b>15. Toledo → Saragozza</b><span>Basilica del Pilar</span></div>
-<div class="t"><b>16. Saragozza → Girona</b><span>Fiume Onyar</span></div>
-<div class="t"><b>17. Girona → Montpellier</b><span>Place de la Comédie</span></div>
-<div class="t"><b>18. Montpellier → Nizza</b><span>Promenade des Anglais</span></div>
-<div class="t"><b>19. Nizza → Genova</b><span>Costa Azzurra</span></div>
-<div class="t"><b>20. Genova → Lacchiarella</b><span>Ritorno a casa 🏠</span></div>
+<div class="top2"><img src="logo.png" alt="From on the road"><h1>🇪🇸 SPAGNA 2027</h1><p>15 tappe • 30 soste camper • Meteo live • GPS</p></div>
+<div class="box"><a href="https://call.whatsapp.com/video/cuOBt7KBfHHKKG479Z0FCN" style="display:block;background:#25D366;color:#fff;text-align:center;padding:18px;border-radius:15px;font-size:22px;font-weight:bold;text-decoration:none">📹 VEDI FROM IN VIAGGIO</a><p style="text-align:center;font-size:14px;color:#555">Premi il bottone, a From arriva l'avviso.</p><div style="text-align:center;font-size:18px;font-weight:bold;margin-top:12px">👁️ Visite: <span id="visite">...</span></div><a href="https://wa.me/?text=Ciao!%20Guarda%20il%20mio%20viaggio%20Spagna%202027%20qui%20https%3A%2F%2Ffromtheoriginal.github.io%2FSpagna-2027%2F" style="display:block;background:#128C7E;color:#fff;text-align:center;padding:14px;border-radius:15px;font-size:17px;font-weight:bold;text-decoration:none;margin-top:10px">💬 CONDIVIDI SU WHATSAPP</a></div>
+<div class="box"><h2>📍 Le 15 Tappe</h2>
+<div class="tappa"><b>1. Gattico → La Jonquera</b><span>Partenza Italia, ingresso Spagna.</span></div>
+<div class="tappa"><b>2. Barcellona</b><span>Sagrada Familia, Park Güell, Rambla.</span></div>
+<div class="tappa"><b>3. Tarragona</b><span>Anfiteatro romano sul mare.</span></div>
+<div class="tappa"><b>4. Valencia</b><span>Città delle Arti, paella.</span></div>
+<div class="tappa"><b>5. Alicante</b><span>Castello Santa Barbara, spiagge.</span></div>
+<div class="tappa"><b>6. Cartagena</b><span>Teatro romano, porto.</span></div>
+<div class="tappa"><b>7. Almería</b><span>Deserto di Tabernas, Alcazaba.</span></div>
+<div class="tappa"><b>8. Malaga</b><span>Picasso, Alcazaba, mare.</span></div>
+<div class="tappa"><b>9. Ronda</b><span>Ponte Nuevo, gola.</span></div>
+<div class="tappa"><b>10. Siviglia</b><span>Plaza de España, Giralda, tapas.</span></div>
+<div class="tappa"><b>11. Cadice</b><span>La città più antica d'Europa.</span></div>
+<div class="tappa"><b>12. Cordoba</b><span>Mezquita.</span></div>
+<div class="tappa"><b>13. Granada</b><span>Alhambra.</span></div>
+<div class="tappa"><b>14. Madrid</b><span>Plaza Mayor, Retiro, musei.</span></div>
+<div class="tappa"><b>15. Saragozza → Ritorno Gattico</b><span>Basilica del Pilar, rientro in Italia.</span></div>
+</div>
+<div class="box"><h2>🚐 30 Soste Camper</h2>
+<div class="sosta">1-2 La Jonquera / Barcellona Nord • Acqua, scarico, luce</div>
+<div class="sosta">3-4 Tarragona / Valencia • Vicino mare</div>
+<div class="sosta">5-6 Alicante / Cartagena • Panoramiche</div>
+<div class="sosta">7-8 Almería / Malaga • Sicure</div>
+<div class="sosta">9-10 Ronda / Siviglia • Centro vicino</div>
+<div class="sosta">11-12 Cadice / Cordoba • Tranquille</div>
+<div class="sosta">13-15 Granada / Madrid / Saragozza • Complete</div>
+</div>
+<div class="box"><h2>🌤️ Meteo Live</h2><div class="meteo" id="meteo">Carico meteo...</div><p style="text-align:center"><span class="pill">Barcellona</span><span class="pill">Valencia</span><span class="pill">Siviglia</span><span class="pill">Madrid</span></p></div>
+<div class="box"><h2>📍 Dove sei? GPS + Gasolio</h2>
+<button onclick="doveSono()" style="width:100%;padding:14px;border:0;border-radius:10px;background:#1e40af;color:#fff;font-weight:bold;font-size:16px">📍 TROVA LA MIA POSIZIONE</button>
+<p id="gps" style="text-align:center;margin-top:10px">Premi il bottone per vedere dove sei.</p>
+<a class="link" href="https://www.google.com/maps/search/camper+area+spagna" target="_blank">➡️ Aree Camper vicine</a><br><br>
+<a class="link" href="https://www.google.com/maps/search/distributore+gasolio+spagna" target="_blank">⛽ Gasolio vicino</a></div>
+<div class="box"><h2>🔗 Link Utili</h2>
+<p><a class="link" href="https://www.spain.info" target="_blank">🇪🇸 Spain.info</a></p>
+<p><a class="link" href="https://www.park4night.com" target="_blank">🅿️ Park4Night</a></p>
+<p><a class="link" href="https://www.google.com/maps" target="_blank">🗺️ Google Maps</a></p>
 <button class="back" onclick="torna()">← Torna alla scelta</button>
+</div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -84,7 +112,6 @@ function torna(){document.getElementById('prog').style.display='none';}
 const stops=[
 ["Lacchiarella",45.324,9.07],["Genova",44.405,8.946],["Barcellona",41.387,2.168],["Valencia",39.469,-0.376],["Tabernas",37.099,-2.395],["Granada",37.177,-3.598],["Nerja",36.746,-3.879],["Ronda",36.742,-5.166],["Siviglia",37.389,-5.984],["Aracena",37.893,-6.561],["La Linea - Gibilterra",36.14,-5.353],["Lisbona",38.722,-9.139],["Mira de Aire",39.533,-8.716],["Toledo",39.862,-4.027],["Saragozza",41.652,-0.889],["Girona",41.979,2.821],["Montpellier",43.6108,3.8767],["Nizza",43.7102,7.262],["Genova - Ritorno",44.405,8.946],["Lacchiarella - Ritorno",45.324,9.07]
 ];
-// PARTE STRETTA SU LACCHIARELLA, NON SATELLITE MONDO
 const map=L.map('map',{zoomControl:false}).setView([45.324,9.07],7);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}).addTo(map);
 let route=[],cumKm=[],ferryStart=-1,ferryEnd=-1;
@@ -95,9 +122,9 @@ try{let u=`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[
 async function build(){
 let full=[];full.push([45.324,9.07]);full.push([44.405,8.946]);
 ferryStart=full.length;
-for(let k=1;k<=60;k++){full.push([44.405+(41.387-44.405)*k/60,8.946+(2.168-8.946)*k/60]);}
+for(let k=1;k<=120;k++){full.push([44.405+(41.387-44.405)*k/120,8.946+(2.168-8.946)*k/120]);}
 ferryEnd=full.length-1;
-L.polyline(full.slice(ferryStart-1,ferryEnd+1),{color:'#06B6D4',weight:4,dashArray:'10 8'}).addTo(map);
+L.polyline(full.slice(ferryStart-1,ferryEnd+1),{color:'#06B6D4',weight:5,dashArray:'10 8'}).addTo(map);
 for(let i=2;i<stops.length-1;i++){
 let seg=await getRoad([stops[i][1],stops[i][2]],[stops[i+1][1],stops[i+1][2]]);
 L.polyline(seg,{color:'#ff6b1a',weight:5}).addTo(map);
@@ -105,12 +132,15 @@ full=full.concat(seg.slice(1));
 }
 route=full;let tot=0;cumKm=[0];
 for(let i=1;i<route.length;i++){tot+=dist(route[i-1],route[i]);cumKm.push(tot);}
-stops.forEach((s,i)=>{L.circleMarker([s[1],s[2]],{radius:6,color:'#fff',weight:3,fillColor:i===1||i===2?'#06B6D4':'#ff6b1a',fillOpacity:1}).addTo(map).bindPopup(`<b>${s[0]}</b>`);});
+stops.forEach((s,i)=>{
+L.circleMarker([s[1],s[2]],{radius:8,color:'#fff',weight:3,fillColor:i===1||i===2?'#06B6D4':'#ff6b1a',fillOpacity:1}).addTo(map);
+L.marker([s[1],s[2]],{icon:L.divIcon({className:'',html:`<div class="tappa-label ${i===1||i===2?'tappa-label-nave':''}">${i+1}. ${s[0]}</div>`,iconSize:[0,0],iconAnchor:[0,-14]})}).addTo(map);
+});
 document.getElementById('status').textContent='Pronto - Premi PLAY';
 }
 build();
-const dotIcon=L.divIcon({className:'',html:`<div style="width:22px;height:22px;background:#FFD400;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #ff6b1a,0 4px 10px rgba(0,0,0,.5)"></div>`,iconSize:[22,22],iconAnchor:[11,11]});
-const boatDot=L.divIcon({className:'',html:`<div style="width:22px;height:22px;background:#06B6D4;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #06B6D4,0 4px 10px rgba(0,0,0,.5)"></div>`,iconSize:[22,22],iconAnchor:[11,11]});
+const dotIcon=L.divIcon({className:'',html:`<div style="width:24px;height:24px;background:#FFD400;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #ff6b1a,0 4px 10px rgba(0,0,0,.5)"></div>`,iconSize:[24,24],iconAnchor:[12,12]});
+const boatDot=L.divIcon({className:'',html:`<div style="width:26px;height:26px;background:#06B6D4;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:14px">🚢</div>`,iconSize:[26,26],iconAnchor:[13,13]});
 let marker=L.marker([45.324,9.07],{icon:dotIcon}).addTo(map);
 let idx=0,playing=false,timer=null;
 function update(){
@@ -125,15 +155,21 @@ document.getElementById('fill').style.width=pct+'%';
 document.getElementById('perc').textContent=pct+'%';
 let nearest=0,best=1e9;
 stops.forEach((s,i)=>{let d=Math.hypot(s[1]-p[0],s[2]-p[1]);if(d<best){best=d;nearest=i;}});
-document.getElementById('city').textContent=onFerry?'In nave - Genova → Barcellona':stops[nearest][0];
+document.getElementById('city').textContent=onFerry?'🚢 In nave - Genova → Barcellona':stops[nearest][0];
 document.getElementById('km').textContent=Math.round(cumKm[Math.floor(idx)])+' km • Tappa '+(nearest+1)+' di '+stops.length;
-document.getElementById('status').textContent=playing?(onFerry?'In nave GNV verso Barcellona':'Verso '+stops[Math.min(nearest+1,stops.length-1)][0]):('Fermo a '+stops[nearest][0]);
+document.getElementById('status').textContent=playing?(onFerry?'In nave GNV verso Barcellona - lenta':'Verso '+stops[Math.min(nearest+1,stops.length-1)][0]):('Fermo a '+stops[nearest][0]);
 }
 function toggle(){
 playing=!playing;let b=document.getElementById('playBtn');
-if(playing){b.textContent='⏸ PAUSA';b.style.background='#fff';b.style.color='#222';timer=setInterval(()=>{idx+=25;if(idx>=route.length){idx=route.length-1;playing=false;clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';}update();},15);}
+if(playing){b.textContent='⏸ PAUSA';b.style.background='#fff';b.style.color='#222';
+timer=setInterval(()=>{let onFerry=idx>=ferryStart&&idx<=ferryEnd;idx+= onFerry?2:25;if(idx>=route.length){idx=route.length-1;playing=false;clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';}update();},20);}
 else{clearInterval(timer);b.textContent='▶ PLAY';b.style.background='#ff6b1a';b.style.color='#fff';update();}
 }
+fetch('https://api.countapi.xyz/hit/spagna-2027-from/visite').then(r=>r.json()).then(d=>{document.getElementById('visite').textContent=d.value;}).catch(e=>{document.getElementById('visite').textContent='-';});
+function doveSono(){var el=document.getElementById('gps');if(!navigator.geolocation){el.textContent='GPS non supportato';return;}el.textContent='Cerco...';navigator.geolocation.getCurrentPosition(function(p){el.innerHTML='Sei qui:<br>Lat '+p.coords.latitude.toFixed(5)+' • Lon '+p.coords.longitude.toFixed(5)+'<br><a href="https://www.google.com/maps?q='+p.coords.latitude+','+p.coords.longitude+'" target="_blank">Apri in Maps</a>';},function(){el.textContent='Attiva il GPS e riprova.';});}
+var citta=[{n:'Barcellona',lat:41.38,lon:2.16},{n:'Valencia',lat:39.46,lon:-0.37},{n:'Siviglia',lat:37.39,lon:-5.99},{n:'Madrid',lat:40.41,lon:-3.70}];
+var box=document.getElementById('meteo');box.innerHTML='';
+citta.forEach(function(c){fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lon+'&current=temperature_2m,weather_code').then(r=>r.json()).then(d=>{var e=d.current.weather_code==0?'☀️':d.current.weather_code<3?'🌤️':d.current.weather_code<50?'☁️':'🌧️';var div=document.createElement('div');div.textContent=e+' '+c.n+' - '+d.current.temperature_2m+'°C';box.appendChild(div);});});
 </script>
 </body>
 </html>
