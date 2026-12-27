@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>From On The Road - Spagna 2027 - STRADE VERE</title>
+<title>From On The Road - Spagna 2027</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -15,7 +15,7 @@ body{font-family:system-ui,sans-serif}
 .badge span{font-size:12px;color:#ffcf9a;display:block}
 .btn{pointer-events:auto;border:0;padding:12px 16px;border-radius:999px;font-weight:800;font-size:14px;background:#ff6b1a;color:#fff}
 .bottom{position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;background:#fffbf5;border-radius:18px;padding:12px 14px}
-.row{display:flex;justify-content:space-between}
+.row{display:flex;justify-content:space-between;align-items:center}
 .city{font-size:18px;font-weight:900}
 .km{font-size:12px;font-weight:700;background:#fff0df;color:#a33d00;padding:6px 10px;border-radius:999px}
 .bar{height:8px;background:#eee0cd;border-radius:999px;overflow:hidden;margin-top:10px}
@@ -25,76 +25,64 @@ body{font-family:system-ui,sans-serif}
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><div class="badge"><b>FROM ON THE ROAD</b><span>SPAGNA 2027 • STRADE VERE • LACCHIARELLA → LISBONA</span></div><button class="btn" id="playBtn" onclick="toggle()">▶ PLAY</button></div>
-<div class="bottom"><div class="row"><div class="city" id="city">Lacchiarella</div><div class="km" id="km">Carico strade vere...</div></div><div class="bar"><div id="fill"></div></div><div class="info"><span id="status">Aspetta 5 secondi, carico le strade</span><span id="perc">0%</span></div></div>
+<div class="top"><div class="badge"><b>FROM ON THE ROAD</b><span>SPAGNA 2027 • LACCHIARELLA → LISBONA → LACCHIARELLA</span></div><button class="btn" id="playBtn" onclick="toggle()">▶ PLAY</button></div>
+<div class="bottom"><div class="row"><div class="city" id="city">Lacchiarella</div><div class="km" id="km">0 km • Tappa 1 di 20</div></div><div class="bar"><div id="fill"></div></div><div class="info"><span id="status">Aspetta 5 sec, carico strade</span><span id="perc">0%</span></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const stops=[
-["Lacchiarella",45.324,9.07],
-["Genova",44.405,8.946],
-["Barcellona",41.387,2.168],
-["Valencia",39.469,-0.376],
-["Tabernas",37.099,-2.395],
-["Granada",37.177,-3.598],
-["Nerja",36.746,-3.879],
-["Ronda",36.742,-5.166],
-["Siviglia",37.389,-5.984],
-["Aracena",37.893,-6.561],
-["La Linea - Gibilterra",36.14,-5.353],
-["Lisbona",38.722,-9.139],
-["Mira de Aire",39.533,-8.716],
-["Toledo",39.862,-4.027],
-["Saragozza",41.652,-0.889],
-["Girona",41.979,2.821],
-["Montpellier",43.6108,3.8767],
-["Nizza",43.7102,7.262],
-["Genova - Ritorno",44.405,8.946],
-["Lacchiarella - Ritorno",45.324,9.07]
+["Lacchiarella",45.324,9.07],["Genova",44.405,8.946],["Barcellona",41.387,2.168],["Valencia",39.469,-0.376],["Tabernas",37.099,-2.395],["Granada",37.177,-3.598],["Nerja",36.746,-3.879],["Ronda",36.742,-5.166],["Siviglia",37.389,-5.984],["Aracena",37.893,-6.561],["La Linea - Gibilterra",36.14,-5.353],["Lisbona",38.722,-9.139],["Mira de Aire",39.533,-8.716],["Toledo",39.862,-4.027],["Saragozza",41.652,-0.889],["Girona",41.979,2.821],["Montpellier",43.6108,3.8767],["Nizza",43.7102,7.262],["Genova - Ritorno",44.405,8.946],["Lacchiarella - Ritorno",45.324,9.07]
 ];
 const map=L.map('map',{zoomControl:false}).setView([41,-2],5);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18}).addTo(map);
-let route=[];
-let ferry=[[44.405,8.946],[41.387,2.168]];
-L.polyline(ferry,{color:'#06B6D4',weight:4,dashArray:'10 8'}).addTo(map);
+let route=[], cumKm=[], ferryStart=-1, ferryEnd=-1;
+function dist(a,b){let R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;let h=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 async function getRoad(a,b){
-try{
-let u=`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
-let r=await fetch(u);let j=await r.json();
-return j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
-}catch(e){return [a,b];}
+try{let u=`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;let r=await fetch(u);let j=await r.json();return j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);}catch(e){return [a,b];}
 }
 async function build(){
-let legs=[];
-for(let i=0;i<stops.length-1;i++){
-if(i===1) continue;
+let full=[];
+full.push([45.324,9.07]);
+full.push([44.405,8.946]);
+// NAVE: 60 punti intermedi Genova -> Barcellona
+ferryStart=full.length;
+for(let k=1;k<=60;k++){let lat=44.405+(41.387-44.405)*k/60;let lng=8.946+(2.168-8.946)*k/60;full.push([lat,lng]);}
+ferryEnd=full.length-1;
+L.polyline(full.slice(ferryStart-1,ferryEnd+1),{color:'#06B6D4',weight:4,dashArray:'10 8'}).addTo(map);
+for(let i=2;i<stops.length-1;i++){
 let seg=await getRoad([stops[i][1],stops[i][2]],[stops[i+1][1],stops[i+1][2]]);
-legs.push(seg);
+L.polyline(seg,{color:'#ff6b1a',weight:5}).addTo(map);
+full=full.concat(seg.slice(1));
 }
-legs.forEach(seg=>L.polyline(seg,{color:'#ff6b1a',weight:5}).addTo(map));
+route=full;
+// Km cumulati
+let tot=0;cumKm=[0];
+for(let i=1;i<route.length;i++){tot+=dist(route[i-1],route[i]);cumKm.push(tot);}
 stops.forEach((s,i)=>{L.circleMarker([s[1],s[2]],{radius:6,color:'#fff',weight:3,fillColor:i===1||i===2?'#06B6D4':'#ff6b1a',fillOpacity:1}).addTo(map).bindPopup(`<b>${s[0]}</b>`);});
-route=[[45.324,9.07],[44.405,8.946]];
-route=route.concat(ferry.slice(1));
-for(let seg of legs){ route=route.concat(seg); }
 map.fitBounds(route);
-document.getElementById('status').textContent='Strade vere caricate - Premi PLAY';
-document.getElementById('km').textContent='Tappa 1 di 20';
+document.getElementById('status').textContent='Pronto - Premi PLAY';
 }
 build();
-const icon=L.divIcon({className:'',html:`<div style="text-align:center"><div style="font-size:36px;background:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #ff6b1a">🚐</div><div style="background:#ff6b1a;color:#fff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:2px;display:inline-block">LYSEO</div></div>`,iconSize:[54,80],iconAnchor:[27,40]});
-let marker=L.marker([45.324,9.07],{icon:icon}).addTo(map);
+// Camper realistico - no emoji fumetto
+const camperSVG=`<div style="background:#fff;padding:6px 8px;border-radius:12px;border:3px solid #ff6b1a;box-shadow:0 6px 14px rgba(0,0,0,.5);text-align:center"><svg width="62" height="34" viewBox="0 0 62 34"><rect x="2" y="4" width="48" height="20" rx="3" fill="#fff" stroke="#222" stroke-width="1.5"/><rect x="6" y="8" width="10" height="8" rx="1" fill="#06B6D4"/><rect x="18" y="8" width="10" height="8" rx="1" fill="#06B6D4"/><rect x="32" y="8" width="12" height="8" rx="1" fill="#ff6b1a"/><path d="M50 12 L60 16 L60 24 L50 24 Z" fill="#eee" stroke="#222"/><circle cx="15" cy="26" r="5" fill="#222"/><circle cx="15" cy="26" r="2" fill="#999"/><circle cx="47" cy="26" r="5" fill="#222"/><circle cx="47" cy="26" r="2" fill="#999"/></svg><div style="background:#ff6b1a;color:#fff;font-weight:900;font-size:10px;padding:1px 6px;border-radius:999px;margin-top:2px">LYSEO</div></div>`;
+const boatSVG=`<div style="background:#fff;padding:6px 8px;border-radius:12px;border:3px solid #06B6D4;box-shadow:0 6px 14px rgba(0,0,0,.5);text-align:center"><svg width="62" height="34" viewBox="0 0 62 34"><rect x="4" y="6" width="38" height="14" rx="2" fill="#fff" stroke="#222"/><rect x="8" y="9" width="8" height="5" fill="#06B6D4"/><rect x="18" y="9" width="8" height="5" fill="#06B6D4"/><path d="M2 20 L60 20 L54 30 L8 30 Z" fill="#06B6D4"/></svg><div style="background:#06B6D4;color:#fff;font-weight:900;font-size:10px;padding:1px 6px;border-radius:999px;margin-top:2px">GNV</div></div>`;
+const camperIcon=L.divIcon({className:'',html:camperSVG,iconSize:[80,60],iconAnchor:[40,30]});
+const boatIcon=L.divIcon({className:'',html:boatSVG,iconSize:[80,60],iconAnchor:[40,30]});
+let marker=L.marker([45.324,9.07],{icon:camperIcon}).addTo(map);
 let idx=0,playing=false,timer=null;
 function update(){
 if(!route.length) return;
 let p=route[Math.floor(idx)];
+let onFerry = idx>=ferryStart && idx<=ferryEnd;
+marker.setIcon(onFerry?boatIcon:camperIcon);
 marker.setLatLng(p);
 let pct=Math.floor(idx/route.length*100);
 document.getElementById('fill').style.width=pct+'%';
 document.getElementById('perc').textContent=pct+'%';
 let nearest=0,best=1e9;
 stops.forEach((s,i)=>{let d=Math.hypot(s[1]-p[0],s[2]-p[1]);if(d<best){best=d;nearest=i;}});
-document.getElementById('city').textContent=stops[nearest][0];
-document.getElementById('km').textContent='Tappa '+(nearest+1)+' di '+stops.length;
-document.getElementById('status').textContent=playing?('Verso '+stops[Math.min(nearest+1,stops.length-1)][0]):('Fermo a '+stops[nearest][0]);
+document.getElementById('city').textContent=onFerry?'🚢 In nave - Genova → Barcellona':stops[nearest][0];
+document.getElementById('km').textContent=Math.round(cumKm[Math.floor(idx)])+' km • Tappa '+(nearest+1)+' di '+stops.length;
+document.getElementById('status').textContent=playing?(onFerry?'In nave GNV verso Barcellona':'Verso '+stops[Math.min(nearest+1,stops.length-1)][0]):('Fermo a '+stops[nearest][0]);
 }
 function toggle(){
 playing=!playing;let b=document.getElementById('playBtn');
