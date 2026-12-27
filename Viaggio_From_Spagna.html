@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From On The Road - Spagna 2027</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#F0F9FF;color:#1E293B;padding-bottom:60px}
+.hero{background:linear-gradient(180deg,#fff,#E0F2FE);padding:20px 16px;text-align:center;border-bottom:3px solid #06B6D4}
+.hero h1{margin:0;font-size:28px;color:#0C4A6E}.hero h1 span{color:#06B6D4}
+.hero h2{font-size:14px;letter-spacing:4px;color:#0891B2}.hero p{font-size:14px;color:#475569}
+.pill{display:inline-block;background:#06B6D4;color:#fff;padding:8px 16px;border-radius:20px;font-weight:800;font-size:12px;margin-top:10px}
+#map{height:430px;margin:12px;border-radius:20px;border:2px solid #06B6D4}
+.controls{display:flex;gap:8px;margin:0 12px}
+.controls button{flex:1;border:0;padding:14px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer}
+.play{background:#0891B2;color:#fff}.reset{background:#fff;border:2px solid #BAE6FD;color:#0C4A6E}
+#status{text-align:center;font-weight:800;color:#0C4A6E;margin:12px;font-size:16px}
+#tappa{text-align:center;color:#475569;margin:0 12px;font-size:14px}
+#km{text-align:center;color:#0891B2;font-weight:700;margin:6px;font-size:13px}
+.bar{height:8px;background:#E0F2FE;margin:12px;border-radius:20px;overflow:hidden}
+#progress{height:100%;width:0%;background:#06B6D4}
+.card{background:#fff;margin:12px;border-radius:20px;padding:16px}
+.list{margin:12px}.list div{padding:11px 12px;background:#fff;border-radius:12px;margin-bottom:6px;font-size:14px;border:1px solid #E0F2FE}
+.list div.active{background:#0891B2;color:#fff;font-weight:800}
+small{color:#64748B}
+.myname{position:fixed;right:10px;bottom:10px;z-index:999;background:#0C4A6E;color:#fff;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.camper-icon{background:#fff;border:2px solid #0C4A6E;border-radius:50%;width:38px!important;height:38px!important;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+</style></head><body>
+<div class="hero"><h1>FROM <span>ON THE ROAD</span></h1><h2>SPAGNA 2027</h2><p>Lacchiarella → Lisbona → Lacchiarella</p><div class="pill">✦ SEGUE LE STRADE VERE ✦</div></div>
+<div id="map"></div>
+<div id="status">Carico le strade vere... un attimo</div>
+<p id="tappa">Tappa 0 / 15</p><p id="km"></p>
+<div class="bar"><div id="progress"></div></div>
+<div class="controls"><button class="play" onclick="play()">▶ PLAY VIAGGIO</button><button class="reset" onclick="reset()">↺ Riparti</button></div>
+<div class="card"><h2>🚐 Viaggio animato</h2><small>Il percorso segue le strade vere. Premi PLAY e il motorhome bianco segue la strada, tappa per tappa. Per fare il video, fai PLAY e registra lo schermo.</small></div>
+<div class="list" id="list"></div>
+<div class="myname">© Claudio Dalmasso</div>
+<script>
+const T=[
+["Lacchiarella",45.324,9.07],["Genova",44.405,8.946],["Barcellona",41.387,2.168],
+["Valencia",39.469,-0.376],["Tabernas",37.099,-2.395],["Granada",37.177,-3.598],
+["Nerja",36.746,-3.879],["Ronda",36.742,-5.166],["Siviglia",37.389,-5.984],
+["Aracena",37.893,-6.561],["La Línea / Gibilterra",36.14,-5.353],["Lisbona",38.722,-9.139],
+["Mira de Aire",39.533,-8.716],["Toledo",39.862,-4.027],["Saragozza",41.652,-0.889],
+["Lacchiarella",45.324,9.07]
+];
+let map=L.map('map').setView([40.5,-2.5],5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let listEl=document.getElementById('list');
+listEl.innerHTML=T.map((t,i)=>`<div id="row-${i}">${i===0?'🏠':i===T.length-1?'🏁':i+' •'} ${t[0]}</div>`).join('');
+let camperIcon=L.divIcon({className:'camper-icon',html:'🏔️',iconSize:[38,38],iconAnchor:[19,19]});
+camperIcon.options.html='🚐';
+let marker=L.marker([T[0][1],T[0][2]],{icon:camperIcon}).addTo(map).bindPopup('🚐 Motorhome - Lacchiarella');
+T.forEach((t,i)=>{ if(i>0) L.circleMarker([t[1],t[2]],{radius:6,color:'#0891B2',fillColor:'#fff',fillOpacity:1}).addTo(map).bindPopup(i+' - '+t[0]) });
+let routeCoords=[], segEnd=[], totalKm=0;
+async function loadRoute(){
+  for(let i=0;i<T.length-1;i++){
+    let a=T[i], b=T[i+1];
+    if(a[0]==="Genova" && b[0]==="Barcellona"){ routeCoords.push([a[1],a[2]],[b[1],b[2]]); segEnd.push(routeCoords.length-1); continue; }
+    try{
+      let url=`https://router.project-osrm.org/route/v1/driving/${a[2]},${a[1]};${b[2]},${b[1]}?overview=full&geometries=geojson`;
+      let r=await fetch(url); let j=await r.json();
+      let coords=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+      totalKm+=j.routes[0].distance/1000;
+      if(routeCoords.length>0) coords.shift();
+      routeCoords.push(...coords); segEnd.push(routeCoords.length-1);
+    }catch(e){ routeCoords.push([a[1],a[2]],[b[1],b[2]]); segEnd.push(routeCoords.length-1); }
+  }
+  L.polyline(routeCoords,{color:'#06B6D4',weight:5,opacity:.9}).addTo(map);
+  document.getElementById('status').innerText='▶ Strade caricate - Premi PLAY';
+  document.getElementById('km').innerText='Percorso stradale totale: circa '+Math.round(totalKm)+' km + traghetto Genova-Barcellona';
+  update();
+}
+let pos=0, timer=null, playing=false;
+function currentTappa(){ let t=0; for(let i=0;i<segEnd.length;i++){ if(pos>segEnd[i]) t=i+1; } return t; }
+function update(){
+  if(routeCoords.length===0) return;
+  let p=routeCoords[pos]; marker.setLatLng(p);
+  let tp=currentTappa();
+  document.getElementById('status').innerText = pos===0 ? '🏠 Partenza: Lacchiarella' : pos>=routeCoords.length-1 ? '🎉 Arrivato a casa! Lacchiarella' : '🚐 Stai andando verso: '+T[tp+1][0];
+  document.getElementById('tappa').innerText='Tappa '+tp+' / 15 • '+T[tp][0]+' → '+T[tp+1?tp+1:tp][0];
+  document.getElementById('progress').style.width=(pos/(routeCoords.length-1)*100)+'%';
+  document.querySelectorAll('.list div').forEach(d=>d.classList.remove('active'));
+  let r=document.getElementById('row-'+tp); if(r) r.classList.add('active');
+  map.panTo(p);
+}
+function play(){ if(playing || routeCoords.length===0) return; playing=true; timer=setInterval(()=>{ pos+=Math.max(1, Math.floor(routeCoords.length/600)); if(pos>=routeCoords.length-1){ pos=routeCoords.length-1; clearInterval(timer); playing=false; } update(); },40); }
+function reset(){ clearInterval(timer); playing=false; pos=0; update(); }
+loadRoute();
+</script></body></html>
